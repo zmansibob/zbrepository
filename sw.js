@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zb-wcrep-v4.63'; // Increment this string to force android update cascades!
+const CACHE_NAME = 'zb-wcrep-v5.15'; // books and anime update
 
 const CORE_ASSETS = [
   '/zbrepository/', // Cache the root scope directly

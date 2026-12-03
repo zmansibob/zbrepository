@@ -15,6 +15,7 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
             color: #fff;
         }
@@ -36,6 +37,13 @@
             border-bottom: 1px solid #333;
         }
 
+        .sidebar-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
         .back-link {
             color: #007aff;
             text-decoration: none;
@@ -51,14 +59,39 @@
             letter-spacing: -0.5px;
         }
 
+        /* Modern Toggle Menu Button (hidden on desktop, shown on mobile) */
+        #pdf-menu-toggle {
+            display: none;
+            background: #0d6efd;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            line-height: 1.2;
+            box-shadow: 0 2px 8px rgba(13, 110, 253, 0.35);
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        #pdf-menu-toggle:hover {
+            background: #0b5ed7;
+        }
+
+        #pdf-menu-toggle:active {
+            transform: scale(0.98);
+        }
+
         #toolbar-search-dropdown {
             display: none;
             position: absolute;
-            top: 60px;
+            top: 46px;
             left: 50%;
             transform: translateX(-50%);
             width: 520px;
-            max-height: 400px;
+            max-width: calc(100vw - 24px);
+            max-height: 360px;
             overflow-y: auto;
             background: #1a1a1a;
             border: 1px solid #333;
@@ -92,7 +125,7 @@
 
         .search-result-snippet {
             font-size: 13px;
-            color: #fff; /* White text */
+            color: #fff;
             line-height: 1.4;
             word-break: break-word;
         }
@@ -161,6 +194,8 @@
         /* Main Presentation Panel */
         #main-content {
             flex: 1;
+            min-width: 0;
+            min-height: 0;
             display: flex;
             flex-direction: column;
             position: relative;
@@ -172,18 +207,20 @@
             background-color: #1a1a1a;
             padding: 12px 20px;
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
             z-index: 10;
-            gap: 15px;
+            gap: 10px;
             flex-shrink: 0;
         }
 
         .toolbar-section {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .nav-btn {
@@ -211,7 +248,7 @@
 
         #page-info {
             font-size: 14px;
-            min-width: 90px;
+            min-width: 85px;
             text-align: center;
         }
 
@@ -220,11 +257,11 @@
             background: #2b2b2b;
             border: 1px solid #444;
             color: #fff;
-            padding: 8px 12px;
+            padding: 8px 10px;
             border-radius: 6px;
             outline: none;
             font-size: 14px;
-            width: 110px;
+            width: 70px;
             text-align: center;
             transition: border-color 0.3s;
         }
@@ -233,24 +270,46 @@
             border-color: #007aff;
         }
 
+        #toolbar-search-input {
+            background: #2b2b2b;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        #toolbar-search-input:focus {
+            border-color: #007aff;
+        }
+
         /* Viewer Container Stage */
         #viewer-container {
             flex: 1;
+            min-width: 0;
+            min-height: 0;
             overflow: auto;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px;
+            padding: 28px;
             position: relative;
+            -webkit-overflow-scrolling: touch;
         }
 
-        /* Zoom Scaling Wrapper */
+        /* Outer box tracks actual zoomed layout dimensions so scrollbars match scale */
+        #zoom-spacer {
+            margin: auto;
+            position: relative;
+            flex-shrink: 0;
+        }
+
         #zoom-wrapper {
-            transform-origin: center center;
-            transition: transform 0.2s ease;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            transform-origin: top left;
+            transition: transform 0.15s ease-out;
+            position: absolute;
+            top: 0;
+            left: 0;
         }
 
         #flipbook {
@@ -284,14 +343,132 @@
             line-height: 1.0;
             transform-origin: top left;
         }
+
+        /* Portrait / Narrow Screen Adaptation with Toggle Menu */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            #sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #333;
+                max-height: none;
+                position: relative;
+            }
+
+            #sidebar-header {
+                padding: 8px 12px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .sidebar-top-row {
+                width: 100%;
+            }
+
+            .back-link {
+                margin-bottom: 0;
+                font-size: 13px;
+            }
+
+            #sidebar-header h2 {
+                font-size: 15px;
+            }
+
+            #pdf-menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            #debug-panel {
+                margin-top: 0;
+                flex-direction: row;
+                gap: 4px;
+            }
+
+            .debug-badge {
+                font-size: 10px;
+                padding: 3px 6px;
+            }
+
+            #book-list {
+                display: none;
+                flex-direction: column;
+                max-height: 240px;
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding: 8px 12px;
+                gap: 4px;
+                background: #141414;
+                border-top: 1px solid #2b2b2b;
+            }
+
+            #book-list.open {
+                display: flex;
+            }
+
+            .book-item {
+                margin-bottom: 0;
+                padding: 9px 12px;
+                font-size: 13px;
+                flex-shrink: 0;
+            }
+
+            #toolbar {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+
+            .toolbar-section {
+                gap: 5px;
+            }
+
+            .nav-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            #page-info {
+                font-size: 12px;
+                min-width: 68px;
+            }
+
+            #jump-input {
+                width: 56px;
+                padding: 6px 6px;
+                font-size: 12px;
+            }
+
+            #toolbar-search-input {
+                min-width: 110px;
+                width: 130px;
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+
+            #viewer-container {
+                padding: 12px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <nav id="sidebar">
     <div id="sidebar-header">
-        <a href="index.html" class="back-link">&lt;- ZBack</a>
-        <h2>ZBooksזבוקס</h2>
+        <div class="sidebar-top-row">
+            <a href="index.html" class="back-link">&lt;- ZBack</a>
+            <h2>ZBooksזבוקס</h2>
+            <button type="button" id="pdf-menu-toggle" aria-expanded="false" aria-controls="book-list">
+                BooksFarimבוקספרי
+            </button>
+        </div>
 
         <div id="debug-panel">
             <span id="script-version-tag" class="debug-badge" style="border-color: #333;">
@@ -314,14 +491,12 @@
             <button id="next-page" class="nav-btn">Next</button>
         </div>
 
-        <!-- Narrowed Page Jump & New Top Toolbar Search Bar -->
         <div class="toolbar-section" style="position: relative;">
             <input type="number" id="jump-input" placeholder="Page #" min="1" autocomplete="off"
-                   style="width: 70px; text-align: center;" aria-label="Jump to page">
+                   aria-label="Jump to page">
             <input type="text" id="toolbar-search-input" placeholder="Search book text..." autocomplete="off"
                    aria-label="Search book text">
 
-            <!-- Dropdown Container -->
             <div id="toolbar-search-dropdown"></div>
         </div>
 
@@ -334,8 +509,10 @@
     </div>
 
     <div id="viewer-container">
-        <div id="zoom-wrapper">
-            <div id="flipbook"></div>
+        <div id="zoom-spacer">
+            <div id="zoom-wrapper">
+                <div id="flipbook"></div>
+            </div>
         </div>
     </div>
 </main>
@@ -359,12 +536,26 @@
     let pdfDoc = null,
         currentScale = 1.0,
         renderScale = 1.5,
+        basePageWidth = 0,
+        basePageHeight = 0,
         pagesLoadedCount = 0,
         currentLoadingSessionId = 0,
         currentSearchQuery = '';
 
-    // Build sidebar navigation links dynamically
     const bookListContainer = document.getElementById('book-list');
+    const menuToggleBtn = document.getElementById('pdf-menu-toggle');
+
+    function setPdfMenuOpen(isOpen) {
+        bookListContainer.classList.toggle('open', isOpen);
+        menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    menuToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !bookListContainer.classList.contains('open');
+        setPdfMenuOpen(isOpen);
+    });
+
     books.forEach((book, index) => {
         const li = document.createElement('li');
         li.className = 'book-item' + (index === 0 ? ' active' : '');
@@ -377,6 +568,7 @@
         const $bookItems = jQuery('.book-item');
         $bookItems.removeClass('active');
         jQuery(element).addClass('active');
+        setPdfMenuOpen(false);
         loadPDF(fileName);
     }
 
@@ -388,6 +580,7 @@
         document.getElementById('download-btn').href = fullPath;
 
         pagesLoadedCount = 0;
+        currentScale = 1.0;
 
         document.getElementById('jump-input').value = '';
         document.getElementById('current-num').textContent = '0';
@@ -407,17 +600,16 @@
             document.getElementById('jump-input').max = String(pdfDoc.numPages);
             updateProgressUI(0, pdfDoc.numPages);
 
-            // Start indexing immediately in the background without blocking
             void indexBookText(currentSession, pdfDoc.numPages);
 
             await buildFlipbookHTML(currentSession);
         } catch (err) {
             console.error("PDF Parsing Failure: ", err);
             document.getElementById('viewer-container').innerHTML =
-                '<div style="color:red; padding:20px; background:#2a1a1a; border:1px solid #ff4444; border-radius:8px;">' +
+                '<div style="color:red; padding:20px; background:#2a1a1a; border:1px solid #ff4444; border-radius:8px; margin:auto;">' +
                 '<p style="margin:0 0 10px 0; font-weight:bold;">Error Loading Document Target:</p>' +
                 '<code>' + fullPath + '</code>' +
-                '<p style="margin:10px 0 0 0; font-size:13px; color:#aaa;">Make sure the file exists exactly with this name inside your local \'zbpdf\' folder.</p>' +
+                '<p style="margin:10px 0 0 0; font-size:13px; color:#aaa;">Make sure the file exists inside your local \'zbpdf\' folder.</p>' +
                 '</div>';
         }
     }
@@ -436,7 +628,6 @@
         }
     }
 
-    // Global storage for the search index
     window.bookTextIndex = window.bookTextIndex || {};
 
     async function indexBookText(sessionToken, totalPages) {
@@ -460,15 +651,37 @@
         }
     }
 
+    function computePageSize(sampleViewport) {
+        const isPortrait = window.innerWidth <= 768 || window.innerHeight > window.innerWidth;
+        const aspectRatio = sampleViewport.width / sampleViewport.height;
+
+        if (isPortrait) {
+            const availableWidth = Math.max(240, window.innerWidth - 28);
+            const availableHeight = Math.max(260, window.innerHeight - 230);
+            let targetWidth = availableWidth;
+            let targetHeight = targetWidth / aspectRatio;
+
+            if (targetHeight > availableHeight) {
+                targetHeight = availableHeight;
+                targetWidth = targetHeight * aspectRatio;
+            }
+            return {targetWidth, targetHeight};
+        }
+
+        const targetHeight = Math.min(sampleViewport.height * 1.2, Math.max(300, window.innerHeight - 170));
+        const targetWidth = targetHeight * aspectRatio;
+        return {targetWidth, targetHeight};
+    }
+
     async function buildFlipbookHTML(sessionToken) {
         const $flipbook = jQuery('#flipbook');
 
         const samplePage = await pdfDoc.getPage(1);
         const sampleViewport = samplePage.getViewport({scale: 1.0});
 
-        const targetHeight = Math.min(sampleViewport.height * 1.2, window.innerHeight - 160);
-        const aspectRatio = sampleViewport.width / sampleViewport.height;
-        const targetWidth = targetHeight * aspectRatio;
+        const {targetWidth, targetHeight} = computePageSize(sampleViewport);
+        basePageWidth = targetWidth;
+        basePageHeight = targetHeight;
 
         const totalPages = pdfDoc.numPages;
 
@@ -478,6 +691,7 @@
         }
 
         $flipbook.css({display: 'block', width: targetWidth + 'px', height: targetHeight + 'px'});
+        applyZoom();
 
         window._currentPage = 1;
         window._totalPages = totalPages;
@@ -526,7 +740,6 @@
             pagesLoadedCount++;
             updateProgressUI(pagesLoadedCount, pdfDoc.numPages);
 
-            // Re-apply highlight if this page matches current search query
             if (currentSearchQuery) {
                 highlightPageText(targetPageNum, currentSearchQuery);
             }
@@ -558,6 +771,8 @@
         }
 
         updatePageUI(window._currentPage);
+        const container = document.getElementById('viewer-container');
+        if (container) container.scrollTo({top: 0, left: 0});
 
         if (currentSearchQuery) {
             setTimeout(() => highlightPageText(targetPage, currentSearchQuery), 50);
@@ -589,25 +804,49 @@
         }
     };
 
-    // Zoom controls
     document.getElementById('zoom-in').onclick = () => {
-        if (currentScale < 2.2) {
-            currentScale += 0.2;
+        if (currentScale < 2.5) {
+            currentScale = Math.round((currentScale + 0.2) * 10) / 10;
             applyZoom();
         }
     };
     document.getElementById('zoom-out').onclick = () => {
         if (currentScale > 0.6) {
-            currentScale -= 0.2;
+            currentScale = Math.round((currentScale - 0.2) * 10) / 10;
             applyZoom();
         }
     };
 
     function applyZoom() {
-        document.getElementById('zoom-wrapper').style.transform = 'scale(' + currentScale + ')';
+        const wrapper = document.getElementById('zoom-wrapper');
+        const spacer = document.getElementById('zoom-spacer');
+        wrapper.style.transform = 'scale(' + currentScale + ')';
+        if (basePageWidth && basePageHeight) {
+            spacer.style.width = Math.round(basePageWidth * currentScale) + 'px';
+            spacer.style.height = Math.round(basePageHeight * currentScale) + 'px';
+        }
     }
 
-    // --- Search Input & Dropdown Event Listeners ---
+    let flipbookResizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(flipbookResizeTimer);
+        flipbookResizeTimer = setTimeout(async () => {
+            if (window.innerWidth > 768) {
+                setPdfMenuOpen(false);
+            }
+            if (!pdfDoc) return;
+            const samplePage = await pdfDoc.getPage(1);
+            const sampleViewport = samplePage.getViewport({scale: 1.0});
+            const {targetWidth, targetHeight} = computePageSize(sampleViewport);
+            basePageWidth = targetWidth;
+            basePageHeight = targetHeight;
+
+            jQuery('#flipbook').css({width: targetWidth + 'px', height: targetHeight + 'px'});
+            jQuery('.flip-page, .page-container').css({width: targetWidth + 'px', height: targetHeight + 'px'});
+            applyZoom();
+        }, 200);
+    });
+
     const $searchInput = jQuery('#toolbar-search-input');
     const $searchDropdown = jQuery('#toolbar-search-dropdown');
 
@@ -667,12 +906,8 @@
         textDivs.forEach(div => {
             const originalText = div.textContent;
             if (originalText.toLowerCase().includes(query.toLowerCase())) {
-                // For RTL Hebrew text, wrap the target text in a bidi-isolated span
-                // so the browser calculates visual coordinates correctly.
                 const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
                 const regex = new RegExp('(' + escapedQuery + ')', 'gi');
-
-                // Replace while maintaining RTL text direction context
                 div.innerHTML = originalText.replace(regex, '<bdi class="highlight-match">$1</bdi>');
             }
         });
@@ -682,7 +917,7 @@
         const pageNum = parseInt(jQuery(this).attr('data-page'), 10);
         if (!isNaN(pageNum)) {
             goToPage(pageNum);
-            $searchDropdown.hide(); // Close the dropdown window, keeping search text intact!
+            $searchDropdown.hide();
         }
     });
 
@@ -692,7 +927,6 @@
         }
     });
 
-    // Initialize first book on load
     loadPDF(books[0].file);
 </script>
 </body>
