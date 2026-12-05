@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zb-wcrep-v5.15'; // books and anime update
+const CACHE_NAME = 'zb-wcrep-v6.59'; // new index and zb repository
 
 const CORE_ASSETS = [
   '/zbrepository/', // Cache the root scope directly

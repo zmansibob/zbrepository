@@ -1,16 +1,18 @@
+<!-- Version: index v8 (2026-12-05) - Interactive 3D-style SVG/Canvas Multilingual Globe with Orbital Language Selector, LTR/RTL punctuation handling (; and @), and 3-mode cycle -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>ZB - Floating Dictionary</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>NZS - Niv ZB Shefa</title>
     <link rel="manifest" href="/zbrepository/manifest.json">
 
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="apple-touch-icon" href="/zbrepository/img/zb_repicon_192.png">
 
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#ffffff">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
 
@@ -21,65 +23,38 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        :root {
-            --mode-text: #000000;
-            --mode-border: rgba(0, 0, 0, 0.1);
-            --z-color: #ffffff;
-        }
-
         html, body {
-            height: 100%;
+            width: 100%;
+            min-height: 100dvh;
             font-family: 'Inter', sans-serif;
-            overflow: hidden;
-            background: #f4f4f9;
-            color: var(--mode-text);
+            background: #ffffff;
+            color: #000000;
+            overflow-x: hidden;
         }
 
-        #field {
-            position: fixed;
-            inset: 0;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        /* --- STYLES --- */
-        .word-node {
-            position: absolute;
-            font-size: 16px;
-            font-weight: 600;
-            padding: 10px 20px;
-            border-radius: 999px;
-            white-space: nowrap;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s;
-            will-change: transform;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-        }
-
-        #ui {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
+        #page {
+            min-height: 100dvh;
+            width: 100%;
+            background: #ffffff;
             display: flex;
             flex-direction: column;
-            pointer-events: none;
-        }
-
-        #ui > * {
-            pointer-events: all;
+            padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
         }
 
         #topbar {
-            padding: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            width: 100%;
+            z-index: 30;
         }
 
         #logo {
             font-weight: 900;
-            font-size: 24px;
+            font-size: clamp(20px, 2.5vw, 26px);
             letter-spacing: -1px;
+            color: #000000;
+            text-decoration: none;
         }
 
         .menu-wrapper {
@@ -89,7 +64,7 @@
         .expand-btn {
             width: 44px;
             height: 44px;
-            background: #000;
+            background: #000000;
             border-radius: 50%;
             border: none;
             display: flex;
@@ -101,7 +76,7 @@
         .inner-circle {
             width: 18px;
             height: 18px;
-            background: #fff;
+            background: #ffffff;
             border-radius: 50%;
         }
 
@@ -109,8 +84,8 @@
             position: absolute;
             top: 55px;
             right: 0;
-            background: #fff;
-            border: 1px solid #ddd;
+            background: #ffffff;
+            border: 1px solid #dddddd;
             border-radius: 12px;
             display: none;
             flex-direction: column;
@@ -127,7 +102,7 @@
         .dropdown a, .dropdown button {
             padding: 14px 18px;
             text-decoration: none;
-            color: #000;
+            color: #000000;
             font-weight: 600;
             font-size: 14px;
             border: none;
@@ -137,150 +112,220 @@
             cursor: pointer;
         }
 
-        #input-area {
-            padding: 0 20px 20px;
-            display: flex;
-            gap: 10px;
-            align-items: center;
+        .dropdown a:last-child, .dropdown button:last-child {
+            border-bottom: none;
         }
 
-        #word-input {
+        #main-workspace {
             flex: 1;
-            background: #fff;
-            border: 2px solid var(--mode-border);
-            border-radius: 999px;
-            padding: 14px 22px;
-            font-size: 16px;
-            outline: none;
-            transition: border-left 0.2s;
-        }
-
-        #word-input[class*="z-active"] {
-            border-left: 12px solid var(--z-color) !important;
-        }
-
-        #launch-btn {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: #000;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #launch-btn svg {
-            fill: #fff;
-        }
-
-        #marks {
-            padding: 0 20px 100px;
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-        }
-
-        .color-toggle {
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            border: 3px solid transparent;
-            cursor: pointer;
-            transition: transform 0.2s, border-color 0.2s;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
-        }
-
-        .color-toggle.active {
-            border-color: #000;
-            transform: scale(1.15);
-        }
-
-        #stored-panel {
-            position: fixed;
-            inset: 0;
-            z-index: 20;
-            background: #fff;
-            transform: translateY(100%);
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
             display: flex;
             flex-direction: column;
-            color: #000;
-        }
-
-        #stored-panel[class*="open"] {
-            transform: translateY(0);
-        }
-
-        #stored-words {
-            align-items: flex-start;
-            align-content: flex-start;
-        }
-
-        .stored-item {
-            padding: 10px 35px 10px 12px;
-            border-radius: 999px;
-            font-size: 14px;
-            font-weight: 600;
-            display: inline-flex;
             align-items: center;
-            white-space: nowrap;
-            height: fit-content;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            position: relative;
+            justify-content: space-between;
+            gap: clamp(10px, 2vh, 24px);
+            padding: clamp(8px, 2vh, 20px) 0;
         }
 
-        /* --- Dynamic Theme Classes --- */
-        .z-0 {
-            background: #000 !important;
-            color: #fff !important;
+        #center-stage {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 180px;
         }
 
-        .z-dot {
-            background: #ff3b30 !important;
-            color: #fff !important;
+        #hero-text {
+            color: #000000;
+            font-weight: 900;
+            font-size: clamp(2rem, 5.5vw, 4.4rem);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            max-width: 22ch;
+            word-break: keep-all;
+            cursor: pointer;
+            user-select: none;
+            padding: 8px 16px;
         }
 
-        .z-comma {
-            background: #ffcc00 !important;
-            color: #000 !important;
-        }
-
-        .z-semi {
-            background: #34c759 !important;
-            color: #fff !important;
-        }
-
-        .z-quote {
-            background: #007aff !important;
-            color: #fff !important;
-        }
-
-        .z-at {
-            background: #fff !important;
-            color: #000 !important;
-            border: 1px solid #ddd !important;
-        }
-
-        /* --- SILENCE THE LINTER --- */
-        #linter-silencer {
+        #hero-text.is-hidden {
             display: none;
-            visibility: hidden;
+        }
+
+        #triangles-stage {
+            display: none;
+            width: 100%;
+            max-width: min(74vw, 44vh, 380px);
+            aspect-ratio: 1 / 1;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #triangles-stage.is-active {
+            display: flex;
+        }
+
+        #triangles-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .tri-shape {
+            fill: #ffffff;
+            stroke: #000000;
+            stroke-width: 4;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+            transition: fill 0.15s ease, stroke-opacity 0.15s ease;
+        }
+
+        .tri-group:hover .tri-shape,
+        .tri-group:active .tri-shape {
+            fill: #f7f7f7;
+        }
+
+        #triangles-stage.mode-transparent .tri-shape {
+            fill: transparent;
+            stroke: transparent;
+        }
+
+        #triangles-stage.mode-transparent .tri-group:hover .tri-shape,
+        #triangles-stage.mode-transparent .tri-group:active .tri-shape {
+            fill: transparent;
+            stroke: transparent;
+        }
+
+        .tri-label {
+            fill: #000000;
+            font-family: 'Inter', sans-serif;
+            font-weight: 900;
+            font-size: 21px;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+        }
+
+        /* --- Interactive Copyright-Free Language Globe --- */
+        #globe-dock {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: pan-y;
+        }
+
+        #globe-shell {
+            position: relative;
+            width: min(88vw, 340px);
+            height: min(46vw, 178px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+        }
+
+        #globe-shell:active {
+            cursor: grabbing;
+        }
+
+        #globe-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        #orbit-ring {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .lang-pill {
+            position: absolute;
+            left: 50%;
+            top: 54%;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            border: 1.5px solid #000000;
+            background: #ffffff;
+            color: #000000;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .lang-pill.is-selected {
+            background: #000000;
+            color: #ffffff;
+            border-color: #000000;
+        }
+
+        #lang-meta {
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #444444;
+            letter-spacing: 0.02em;
+            text-align: center;
+        }
+
+        @media (orientation: landscape) and (max-height: 540px) {
+            #page {
+                padding-top: max(10px, env(safe-area-inset-top));
+                padding-bottom: max(10px, env(safe-area-inset-bottom));
+            }
+
+            #main-workspace {
+                flex-direction: row;
+                justify-content: space-around;
+                align-items: center;
+                padding: 0 12px;
+            }
+
+            #center-stage {
+                flex: 1.2;
+                min-height: auto;
+            }
+
+            #hero-text {
+                font-size: clamp(1.5rem, 6.5vh, 2.5rem);
+            }
+
+            #triangles-stage {
+                max-width: min(56vh, 260px);
+            }
+
+            #globe-dock {
+                flex: 0.9;
+                max-width: 280px;
+            }
+
+            #globe-shell {
+                width: min(40vw, 240px);
+                height: min(24vw, 140px);
+            }
         }
     </style>
 </head>
 <body>
-
-<div id="linter-silencer">
-    <div class="word-node z-0 z-dot z-comma z-semi z-quote z-at open z-active"></div>
-</div>
-
-<div id="field"></div>
-
-<div id="ui">
-    <div id="topbar">
-        <div id="logo">ZB</div>
+<div id="page">
+    <header id="topbar">
+        <a id="logo" href="index.html">NZS</a>
         <div class="menu-wrapper">
             <button class="expand-btn" aria-label="Menu"
                     onclick="document.getElementById('dd').classList.toggle('active')">
@@ -294,206 +339,315 @@
                 <a href="zb_wc_anime.html">ZBAnime</a>
                 <!-- NEW BUTTON LINK ADDED HERE -->
                 <a href="zb_poatharry.html">ZB.Po@Harry</a>
-                <button onclick="document.getElementById('stored-panel').classList.add('open')">ZB SD</button>
+                <a href="zb_repository.html">ZB Repo</a>
             </div>
         </div>
-    </div>
-    <div style="flex:1;"></div>
-    <div id="input-area">
-        <input id="word-input" type="text" placeholder="Type a word..." autocomplete="off"
-               aria-label="Type a word to launch">
-        <button id="launch-btn" aria-label="Launch word">
-            <svg width="24" height="24" viewBox="0 0 24 24">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-            </svg>
-        </button>
-    </div>
-    <div id="marks">
-        <div class="color-toggle" data-sign=" " style="background:#000;"></div>
-        <div class="color-toggle" data-sign="." style="background:#ff3b30;"></div>
-        <div class="color-toggle" data-sign="," style="background:#ffcc00;"></div>
-        <div class="color-toggle" data-sign=";" style="background:#34c759;"></div>
-        <div class="color-toggle" data-sign='"' style="background:#007aff;"></div>
-        <div class="color-toggle active" data-sign="@" style="background:#fff; border:1px solid #ddd;"></div>
-    </div>
-</div>
+    </header>
 
-<div id="stored-panel">
-    <div style="display: flex; align-items: center; padding: 10px 15px;">
-        <button onclick="document.getElementById('stored-panel').classList.remove('open')"
-                style="padding: 10px; border: none; background: none; font-size: 24px; cursor: pointer;"><-
-        </button>
+    <main id="main-workspace">
+        <section id="center-stage">
+            <h1 id="hero-text" role="button" tabindex="0" aria-label="Cycle to triangles mode">Niv ZB Shefa</h1>
 
-        <button onclick="copyAllDictionary()" title="Copy All"
-                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; padding: 10px;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-        </button>
+            <div id="triangles-stage" role="button" tabindex="0" aria-label="Cycle mode">
+                <svg id="triangles-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Left triangle -->
+                    <g class="tri-group" data-part="left">
+                        <polygon class="tri-shape" points="48,72 184,208 48,356"/>
+                        <text id="label-left" class="tri-label" x="96" y="210">Niv</text>
+                    </g>
 
-        <button onclick="clearDictionary()" title="Clear Dictionary"
-                style="background: none; border: none; cursor: pointer; display: flex; align-items: center; padding: 10px;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <polyline points="1 20 1 14 7 14"></polyline>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-            </svg>
-        </button>
-    </div>
+                    <!-- Top triangle -->
+                    <g class="tri-group" data-part="top">
+                        <polygon class="tri-shape" points="76,44 324,44 200,188"/>
+                        <text id="label-top" class="tri-label" x="200" y="96">ZB</text>
+                    </g>
 
-    <div style="padding: 0 24px 10px; font-weight: 900; font-size: 24px;">Dictionary</div>
-    <div id="stored-words"
-         style="padding: 20px; flex: 1; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                    <!-- Right triangle -->
+                    <g class="tri-group" data-part="right">
+                        <polygon class="tri-shape" points="352,72 352,356 216,208"/>
+                        <text id="label-right" class="tri-label" x="302" y="210">Shefa</text>
+                    </g>
+                </svg>
+            </div>
+        </section>
+
+        <section id="globe-dock" aria-label="Language globe selector">
+            <div id="globe-shell" title="Drag, scroll, or tap a language">
+                <svg id="globe-svg" viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="globeShade" cx="38%" cy="32%" r="65%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="68%" stop-color="#eceef2"/>
+                            <stop offset="100%" stop-color="#cfd5df"/>
+                        </radialGradient>
+                        <clipPath id="globeClip">
+                            <circle cx="160" cy="85" r="68"/>
+                        </clipPath>
+                    </defs>
+
+                    <!-- Subtle ground shadow -->
+                    <ellipse cx="160" cy="161" rx="54" ry="5" fill="rgba(0,0,0,0.12)"/>
+
+                    <!-- Back orbital ring arc -->
+                    <path d="M 22 92 A 138 34 0 0 1 298 92" fill="none" stroke="#d0d5dd" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+                    <!-- Globe sphere -->
+                    <circle cx="160" cy="85" r="68" fill="url(#globeShade)" stroke="#111111" stroke-width="2"/>
+
+                    <!-- Meridians & parallels that rotate subtly with orbit angle -->
+                    <g id="globe-grid" clip-path="url(#globeClip)" fill="none" stroke="#8c95a4" stroke-width="1.1" opacity="0.65">
+                        <ellipse cx="160" cy="85" rx="68" ry="22"/>
+                        <ellipse cx="160" cy="85" rx="68" ry="46"/>
+                        <line x1="92" y1="85" x2="228" y2="85"/>
+                        <line x1="160" y1="17" x2="160" y2="153"/>
+                        <ellipse id="meridian-1" cx="160" cy="85" rx="26" ry="68"/>
+                        <ellipse id="meridian-2" cx="160" cy="85" rx="52" ry="68"/>
+                    </g>
+
+                    <!-- Front orbital ring guide -->
+                    <path d="M 22 92 A 138 34 0 0 0 298 92" fill="none" stroke="#111111" stroke-width="1.4" opacity="0.35"/>
+                </svg>
+                <div id="orbit-ring"></div>
+            </div>
+            <div id="lang-meta">NZS · Original</div>
+        </section>
+    </main>
 </div>
 
 <script>
-    let nodes = [];
-    let storedWords = JSON.parse(localStorage.getItem('zb_dictionary')) || [];
+    (function () {
+        const LANGUAGES = [
+            { code: 'NZS', label: 'NZS', name: 'Niv ZB Shefa (Original)', dir: 'ltr', words: ['Niv', 'ZB', 'Shefa'] },
+            { code: 'HE',  label: 'עברית', name: 'עברית · ניב זב שפע', dir: 'rtl', words: ['ניב', 'זב', 'שפע'] },
+            { code: 'EN',  label: 'EN', name: 'English · Dialect Dripping Abundance', dir: 'ltr', words: ['Dialect', 'Dripping', 'Abundance'] },
+            { code: 'AR',  label: 'العربية', name: 'العربية · لهجة تتقاطر وفرة', dir: 'rtl', words: ['لهجة', 'تتقاطر', 'وفرة'] },
+            { code: 'RU',  label: 'РУ', name: 'Русский · Диалект Капающее Изобилие', dir: 'ltr', words: ['Диалект', 'Капающее', 'Изобилие'] },
+            { code: 'HI',  label: 'हिन्दी', name: 'हिन्दी · बोली टपकती प्रचुरता', dir: 'ltr', words: ['बोली', 'टपकती', 'प्रचुरता'] },
+            { code: 'SA',  label: 'संस्कृत', name: 'संस्कृतम् · भाषा स्रवन्ती समृद्धिः', dir: 'ltr', words: ['भाषा', 'स्रवन्ती', 'समृद्धिः'] },
+            { code: 'JA',  label: '日本語', name: '日本語 · 方言 滴る 豊かさ', dir: 'ltr', words: ['方言', '滴る', '豊かさ'] },
+            { code: 'ES',  label: 'ES', name: 'Español · Dialecto Goteando Abundancia', dir: 'ltr', words: ['Dialecto', 'Goteando', 'Abundancia'] },
+            { code: 'FR',  label: 'FR', name: 'Français · Dialecte Ruisselant Abondance', dir: 'ltr', words: ['Dialecte', 'Ruisselant', 'Abondance'] },
+            { code: 'DE',  label: 'DE', name: 'Deutsch · Dialekt Tropfende Fülle', dir: 'ltr', words: ['Dialekt', 'Tropfende', 'Fülle'] },
+            { code: 'NL',  label: 'NL', name: 'Nederlands · Dialect Druppelende Overvloed', dir: 'ltr', words: ['Dialect', 'Druppelende', 'Overvloed'] },
+            { code: 'IT',  label: 'IT', name: 'Italiano · Dialetto Gocciolante Abbondanza', dir: 'ltr', words: ['Dialetto', 'Gocciolante', 'Abbondanza'] },
+            { code: 'PT',  label: 'PT', name: 'Português · Dialeto Gotejando Abundância', dir: 'ltr', words: ['Dialeto', 'Gotejando', 'Abundância'] },
+            { code: 'NO',  label: 'NO', name: 'Norsk · Dialekt Dryppende Overflod', dir: 'ltr', words: ['Dialekt', 'Dryppende', 'Overflod'] },
+            { code: 'FI',  label: 'FI', name: 'Suomi · Murre Tippuva Yltäkylläisyys', dir: 'ltr', words: ['Murre', 'Tippuva', 'Yltäkylläisyys'] },
+            { code: 'HU',  label: 'HU', name: 'Magyar · Nyelvjárás Csöpögő Bőség', dir: 'ltr', words: ['Nyelvjárás', 'Csöpögő', 'Bőség'] },
+            { code: 'PL',  label: 'PL', name: 'Polski · Dialekt Kapiąca Obfitość', dir: 'ltr', words: ['Dialekt', 'Kapiąca', 'Obfitość'] },
+            { code: 'UK',  label: 'УК', name: 'Українська · Діалект Крапаючий Достаток', dir: 'ltr', words: ['Діалект', 'Крапаючий', 'Достаток'] },
+            { code: 'VI',  label: 'VI', name: 'Tiếng Việt · Phương ngữ Nhỏ giọt Sung túc', dir: 'ltr', words: ['Phương ngữ', 'Nhỏ giọt', 'Sung túc'] },
+            { code: 'ZH',  label: '中文', name: '中文 · 方言 滴落 丰盛', dir: 'ltr', words: ['方言', '滴落', '丰盛'] },
+            { code: 'KO',  label: '한국어', name: '한국어 · 방언 떨어지는 풍요', dir: 'ltr', words: ['방언', '떨어지는', '풍요'] },
+            { code: 'TR',  label: 'TR', name: 'Türkçe · Lehçe Damlayan Bolluk', dir: 'ltr', words: ['Lehçe', 'Damlayan', 'Bolluk'] },
+            { code: 'EL',  label: 'ΕΛ', name: 'Ελληνικά · Διάλεκτος Στάζουσα Αφθονία', dir: 'ltr', words: ['Διάλεκτος', 'Στάζουσα', 'Αφθονία'] },
+            { code: 'FA',  label: 'فارسی', name: 'فارسی · گویش چکان فراوانی', dir: 'rtl', words: ['گویش', 'چکان', 'فراوانی'] },
+            { code: 'SW',  label: 'SW', name: 'Kiswahili · Lahaja Inayodondoka Wingi', dir: 'ltr', words: ['Lahaja', 'Inayodondoka', 'Wingi'] }
+        ];
 
-    const zbScheme = {
-        ' ': {color: '#000000', text: '#ffffff', class: 'z-0'},
-        '.': {color: '#ff3b30', text: '#ffffff', class: 'z-dot'},
-        ',': {color: '#ffcc00', text: '#000000', class: 'z-comma'},
-        ';': {color: '#34c759', text: '#ffffff', class: 'z-semi'},
-        '"': {color: '#007aff', text: '#ffffff', class: 'z-quote'},
-        '@': {color: '#ffffff', text: '#000000', class: 'z-at'}
-    };
+        const heroText = document.getElementById('hero-text');
+        const trianglesStage = document.getElementById('triangles-stage');
+        const labelLeft = document.getElementById('label-left');
+        const labelTop = document.getElementById('label-top');
+        const labelRight = document.getElementById('label-right');
+        const langMeta = document.getElementById('lang-meta');
 
-    let activeColor = zbScheme['@'].color;
-    let activeZClass = zbScheme['@'].class;
-    const input = document.getElementById('word-input');
+        const globeShell = document.getElementById('globe-shell');
+        const orbitRing = document.getElementById('orbit-ring');
+        const meridian1 = document.getElementById('meridian-1');
+        const meridian2 = document.getElementById('meridian-2');
 
-    function wrapComplexText(text) {
-        const tokens = text.split(/([ .,;"@])/g).filter(t => t !== "");
+        let mode = 0;
+        let selectedIndex = 0;
 
-        return tokens.map((token, index) => {
-            const theme = zbScheme[token];
-
-            if (theme) {
-                const isStart = index === 0;
-                const isEnd = index === tokens.length - 1;
-
-                if (isStart || isEnd) {
-                    return `<span class="${theme.class}" style="padding: 0 4px; border-radius: 4px;">${token}</span>`;
-                }
-            }
-            return token;
-        }).join('');
-    }
-
-    function updateStoredUI() {
-        const container = document.getElementById('stored-words');
-        container.innerHTML = storedWords.map(item => `
-            <div class="stored-item ${item.zClass || ''}" style="background:${item.color}; color:${item.textColor};">
-                ${wrapComplexText(item.text)}
-                <span onclick="copyToClipboard('${item.text.replace(/'/g, "\\'")}')"
-                      style="position: absolute; right: 8px; cursor: pointer; opacity: 0.7; font-size: 16px;"><-</span>
-            </div>
-        `).join('');
-    }
-
-    function copyToClipboard(text) {
-        navigator.clipboard.writeText(text).then(() => {
-            // Success feedback
-        }).catch(err => console.error(err));
-    }
-
-    function copyAllDictionary() {
-        if (!storedWords.length) return;
-        navigator.clipboard.writeText(storedWords.map(i => i.text).join('\n'));
-    }
-
-    function applyTheme(sign) {
-        const theme = zbScheme[sign];
-        if (!theme) return;
-        activeColor = theme.color;
-        activeZClass = theme.class;
-        input.style.setProperty('--z-color', activeColor);
-        input.classList.add('z-active');
-        document.querySelectorAll('.color-toggle').forEach(el => el.classList.toggle('active', el.dataset.sign === sign));
-    }
-
-    input.oninput = () => {
-        const val = input.value;
-        if (!val) return input.classList.remove('z-active');
-        let lastSign = null;
-        for (let i = val.length - 1; i >= 0; i--) {
-            if (zbScheme[val[i]]) {
-                lastSign = val[i];
-                break;
+        function fitSvgLabel(el, text, maxChars) {
+            el.textContent = text;
+            const len = text.length;
+            if (len > maxChars) {
+                const scaled = Math.max(12, Math.round(21 * (maxChars / len)));
+                el.setAttribute('font-size', scaled);
+            } else {
+                el.setAttribute('font-size', 21);
             }
         }
-        if (lastSign) applyTheme(lastSign);
-    };
 
-    document.querySelectorAll('.color-toggle').forEach(t => t.onclick = () => applyTheme(t.dataset.sign));
-
-    function handleSend() {
-        const text = input.value.trim();
-        if (!text) return;
-
-        storedWords.push({
-            text,
-            color: activeColor,
-            textColor: activeColor === '#ffffff' ? '#000' : '#fff',
-            zClass: activeZClass
-        });
-        localStorage.setItem('zb_dictionary', JSON.stringify(storedWords));
-        updateStoredUI();
-
-        const el = document.createElement('div');
-        el.className = `word-node ${activeZClass}`;
-        el.innerHTML = wrapComplexText(text);
-        const x = Math.random() * (window.innerWidth - 150);
-        const y = Math.random() * (window.innerHeight - 300) + 100;
-        document.getElementById('field').appendChild(el);
-
-        const nodeObj = {el, x, y, dx: (Math.random() - 0.5) * 2, dy: (Math.random() - 0.5) * 2};
-        nodes.push(nodeObj);
-
-        setTimeout(() => {
-            el.style.opacity = '0';
-            nodes = nodes.filter(n => n !== nodeObj);
-            setTimeout(() => el.remove(), 1000);
-        }, 10000);
-
-        input.value = '';
-        input.classList.remove('z-active');
-    }
-
-    document.getElementById('launch-btn').onclick = handleSend;
-
-    input.onkeydown = (e) => {
-        if (e.key === 'Enter') {
-            handleSend();
+        function formatMarkedWords(lang) {
+            const [w1, w2, w3] = lang.words;
+            return [w1, w2 + ';', '@' + w3];
         }
-    };
 
-    function animate() {
-        nodes.forEach(n => {
-            n.x += n.dx;
-            n.y += n.dy;
-            if (n.x < 0 || n.x > window.innerWidth - 100) n.dx *= -1;
-            if (n.y < 0 || n.y > window.innerHeight - 200) n.dy *= -1;
-            n.el.style.transform = `translate(${Math.round(n.x)}px, ${Math.round(n.y)}px)`;
-        });
-        requestAnimationFrame(animate);
-    }
+        function renderContent() {
+            const lang = LANGUAGES[selectedIndex];
+            const [w1, w2, w3] = lang.words;
 
-    function clearDictionary() {
-        if (confirm("Clear all camel entries?")) {
-            storedWords = [];
-            localStorage.removeItem('zb_dictionary');
-            updateStoredUI();
+            heroText.setAttribute('dir', lang.dir);
+            heroText.textContent = `${w1} ${w2} ${w3}`;
+            langMeta.textContent = lang.name;
+
+            if (mode === 0) {
+                heroText.classList.remove('is-hidden');
+                trianglesStage.classList.remove('is-active');
+                trianglesStage.classList.remove('mode-transparent');
+                return;
+            }
+
+            heroText.classList.add('is-hidden');
+            trianglesStage.classList.add('is-active');
+
+            if (mode === 1) {
+                trianglesStage.classList.remove('mode-transparent');
+                labelLeft.setAttribute('dir', lang.dir);
+                labelTop.setAttribute('dir', lang.dir);
+                labelRight.setAttribute('dir', lang.dir);
+                fitSvgLabel(labelLeft, w1, 8);
+                fitSvgLabel(labelTop, w2, 9);
+                fitSvgLabel(labelRight, w3, 8);
+            } else if (mode === 2) {
+                trianglesStage.classList.add('mode-transparent');
+                const [m1, m2, m3] = formatMarkedWords(lang);
+                labelLeft.setAttribute('dir', lang.dir);
+                labelTop.setAttribute('dir', lang.dir);
+                labelRight.setAttribute('dir', lang.dir);
+                fitSvgLabel(labelLeft, m1, 8);
+                fitSvgLabel(labelTop, m2, 9);
+                fitSvgLabel(labelRight, m3, 8);
+            }
         }
-    }
 
-    updateStoredUI();
-    animate();
-    // Register the Service Worker to enable "Install app" on Android
+        function advanceMode() {
+            mode = (mode + 1) % 3;
+            renderContent();
+        }
+
+        heroText.addEventListener('click', advanceMode);
+        heroText.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                advanceMode();
+            }
+        });
+
+        trianglesStage.addEventListener('click', advanceMode);
+        trianglesStage.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                advanceMode();
+            }
+        });
+
+        const pillElements = LANGUAGES.map((lang, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'lang-pill';
+            btn.textContent = lang.label;
+            btn.setAttribute('aria-label', lang.name);
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (dragMoved) return;
+                selectedIndex = idx;
+                targetRotation = -idx * stepAngle;
+                updateOrbit();
+                renderContent();
+            });
+            orbitRing.appendChild(btn);
+            return btn;
+        });
+
+        const total = LANGUAGES.length;
+        const stepAngle = (Math.PI * 2) / total;
+        let rotation = 0;
+        let targetRotation = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartRot = 0;
+        let dragMoved = false;
+
+        function updateOrbit() {
+            const rect = globeShell.getBoundingClientRect();
+            const rx = Math.max(95, rect.width * 0.43);
+            const ry = Math.max(20, rect.height * 0.18);
+
+            const m1 = Math.abs(Math.cos(rotation)) * 58 + 6;
+            const m2 = Math.abs(Math.sin(rotation)) * 58 + 6;
+            meridian1.setAttribute('rx', m1.toFixed(1));
+            meridian2.setAttribute('rx', m2.toFixed(1));
+
+            pillElements.forEach((pill, idx) => {
+                const angle = rotation + idx * stepAngle;
+                const sinA = Math.sin(angle);
+                const cosA = Math.cos(angle);
+
+                const x = sinA * rx;
+                const y = cosA * ry;
+                const depth = (cosA + 1) / 2;
+                const scale = 0.64 + depth * 0.44;
+                const opacity = 0.18 + depth * 0.82;
+                const zIndex = Math.round(depth * 100);
+
+                pill.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px)) scale(${scale.toFixed(3)})`;
+                pill.style.opacity = opacity.toFixed(2);
+                pill.style.zIndex = String(zIndex);
+                pill.style.pointerEvents = depth > 0.35 ? 'auto' : 'none';
+                pill.classList.toggle('is-selected', idx === selectedIndex);
+            });
+        }
+
+        function snapToNearest() {
+            const rawIdx = Math.round(-targetRotation / stepAngle);
+            selectedIndex = ((rawIdx % total) + total) % total;
+            targetRotation = -rawIdx * stepAngle;
+            renderContent();
+        }
+
+        globeShell.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            dragMoved = false;
+            dragStartX = e.clientX;
+            dragStartRot = targetRotation;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - dragStartX;
+            if (Math.abs(dx) > 5) dragMoved = true;
+            targetRotation = dragStartRot + dx * 0.011;
+            const rawIdx = Math.round(-targetRotation / stepAngle);
+            const nextIdx = ((rawIdx % total) + total) % total;
+            if (nextIdx !== selectedIndex) {
+                selectedIndex = nextIdx;
+                renderContent();
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (!isDragging) return;
+            isDragging = false;
+            if (dragMoved) {
+                snapToNearest();
+            }
+            setTimeout(() => { dragMoved = false; }, 30);
+        });
+
+        globeShell.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            targetRotation -= delta * 0.0035;
+            snapToNearest();
+        }, { passive: false });
+
+        function tick() {
+            rotation += (targetRotation - rotation) * 0.16;
+            updateOrbit();
+            requestAnimationFrame(tick);
+        }
+
+        window.addEventListener('resize', updateOrbit);
+
+        renderContent();
+        updateOrbit();
+        tick();
+    })();
+
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/zbrepository/sw.js')
