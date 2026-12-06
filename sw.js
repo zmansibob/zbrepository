@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zb-wcrep-v6.59'; // new index and zb repository
+const CACHE_NAME = 'zb-wcrep-v7.31'; // updated index, zb github, zb nzs
 
 const CORE_ASSETS = [
   '/zbrepository/', // Cache the root scope directly
