@@ -1,0 +1,521 @@
+<!-- Version: zb_meshima v6 (2026-12-12) - Removed start/end time frame controls; timer runs purely on duration minutes when active -->
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ZB.Me.Shima</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #666666;
+      --border: #dddddd;
+      --accent: #111111;
+      --accent-fg: #ffffff;
+      --surface: #f7f7f7;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111111;
+        --fg: #f2f2f2;
+        --muted: #999999;
+        --border: #333333;
+        --accent: #f2f2f2;
+        --accent-fg: #111111;
+        --surface: #1c1c1c;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      min-height: 100dvh;
+      padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    }
+
+    #topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 24px;
+      direction: ltr;
+    }
+
+    #home-menu-link {
+      font-weight: 800;
+      font-size: clamp(16px, 2.2vw, 20px);
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      text-decoration: none;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      transition: opacity 0.15s ease;
+    }
+
+    #home-menu-link:hover {
+      opacity: 0.78;
+    }
+
+    #version-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      text-align: center;
+    }
+
+    button.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      min-height: 1.3em;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .phrase-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .phrase-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .phrase-actions button {
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+
+    .reset-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    #resetStorageBtn {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header id="topbar">
+    <a id="home-menu-link" href="index.html">Neh Shima || Meh Shima</a>
+    <span id="version-note">zb_meshima v6</span>
+  </header>
+
+  <main class="container">
+    <!-- On/Off and Test -->
+    <div class="controls">
+      <button id="toggleBtn" type="button">כבוי</button>
+      <button id="testBtn" type="button">בדיקה</button>
+    </div>
+
+    <!-- Order Mode: ארעי (Random) vs מסודר (Sequential) -->
+    <div class="controls" role="group" aria-label="אופן בחירה">
+      <button id="modeRandomBtn" type="button">ארעי</button>
+      <button id="modeOrderedBtn" type="button">מסודר</button>
+    </div>
+
+    <!-- Duration (משך) in minutes -->
+    <label class="field-box">
+      <span>משך (בדקות)</span>
+      <input type="number" id="durationInput" min="1" max="1440" step="1" value="30" />
+    </label>
+
+    <div id="status" class="status"></div>
+
+    <hr />
+
+    <form id="addForm" class="row">
+      <input type="text" id="newPhrase" placeholder="משפט חדש..." required />
+      <button type="submit">הוספה</button>
+    </form>
+
+    <ul id="phraseList"></ul>
+
+    <div class="reset-row">
+      <button id="resetStorageBtn" type="button">איפוס לברירת מחדל</button>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY_PHRASES = 'zb_mindful_phrases_v1';
+    const STORAGE_KEY_SETTINGS = 'zb_mindful_settings_v3';
+
+    const DEFAULT_PHRASES = [
+      'ניב זב שפע',
+      'שתיקה.',
+      'נשימה',
+      'פשוט;',
+      'מורכב'
+    ];
+
+    let phrases = loadPhrases();
+    let settings = loadSettings();
+    let timerId = null;
+
+    const toggleBtn = document.getElementById('toggleBtn');
+    const testBtn = document.getElementById('testBtn');
+    const modeRandomBtn = document.getElementById('modeRandomBtn');
+    const modeOrderedBtn = document.getElementById('modeOrderedBtn');
+    const durationInput = document.getElementById('durationInput');
+    const statusEl = document.getElementById('status');
+    const addForm = document.getElementById('addForm');
+    const newPhraseInput = document.getElementById('newPhrase');
+    const phraseList = document.getElementById('phraseList');
+    const resetStorageBtn = document.getElementById('resetStorageBtn');
+
+    function loadPhrases() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PHRASES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return [...DEFAULT_PHRASES];
+    }
+
+    function savePhrases() {
+      localStorage.setItem(STORAGE_KEY_PHRASES, JSON.stringify(phrases));
+    }
+
+    function getDefaultSettings() {
+      return {
+        enabled: false,
+        orderMode: 'random',
+        durationMinutes: 30,
+        orderedIndex: 0
+      };
+    }
+
+    function loadSettings() {
+      const defaults = getDefaultSettings();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (raw) {
+          return { ...defaults, ...JSON.parse(raw) };
+        }
+      } catch (_) {}
+      return defaults;
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+    }
+
+    function playTibetanBowl() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const duration = 4.5;
+
+      const partials = [
+        { freq: 220, gain: 0.35 },
+        { freq: 442.5, gain: 0.18 },
+        { freq: 660, gain: 0.08 },
+        { freq: 1188, gain: 0.04 }
+      ];
+
+      partials.forEach(({ freq, gain }) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(gain, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(g);
+        g.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+    }
+
+    function getNextPhrase() {
+      if (!phrases.length) return '';
+
+      if (settings.orderMode === 'ordered') {
+        const idx = settings.orderedIndex % phrases.length;
+        const phrase = phrases[idx];
+        settings.orderedIndex = (idx + 1) % phrases.length;
+        saveSettings();
+        return phrase;
+      }
+
+      const idx = Math.floor(Math.random() * phrases.length);
+      return phrases[idx];
+    }
+
+    function triggerReminder() {
+      if (!phrases.length) {
+        statusEl.textContent = 'אין משפטים בבנק.';
+        return;
+      }
+
+      const phrase = getNextPhrase();
+      playTibetanBowl();
+      statusEl.textContent = phrase;
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(phrase, {
+          dir: 'rtl',
+          lang: 'he',
+          silent: true
+        });
+      }
+    }
+
+    function getIntervalMs() {
+      const mins = Math.max(1, Number(settings.durationMinutes) || 30);
+      return mins * 60 * 1000;
+    }
+
+    function scheduleNext() {
+      clearTimeout(timerId);
+      if (!settings.enabled) {
+        statusEl.textContent = '';
+        return;
+      }
+
+      const delay = getIntervalMs();
+      const nextDate = new Date(Date.now() + delay);
+      const hh = String(nextDate.getHours()).padStart(2, '0');
+      const mm = String(nextDate.getMinutes()).padStart(2, '0');
+      statusEl.textContent = `התראה הבאה: ${hh}:${mm}`;
+
+      timerId = setTimeout(() => {
+        triggerReminder();
+        scheduleNext();
+      }, delay);
+    }
+
+    async function ensureNotificationPermission() {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'default') {
+        await Notification.requestPermission();
+      }
+    }
+
+    function renderPhrases() {
+      phraseList.innerHTML = '';
+      phrases.forEach((text, index) => {
+        const li = document.createElement('li');
+
+        const span = document.createElement('span');
+        span.className = 'phrase-text';
+        span.textContent = text;
+
+        const actions = document.createElement('div');
+        actions.className = 'phrase-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.textContent = 'עריכה';
+        editBtn.onclick = () => {
+          const updated = prompt('עריכת משפט:', phrases[index]);
+          if (updated !== null && updated.trim()) {
+            phrases[index] = updated.trim();
+            savePhrases();
+            renderPhrases();
+          }
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = 'מחיקה';
+        delBtn.onclick = () => {
+          phrases.splice(index, 1);
+          if (settings.orderedIndex >= phrases.length) {
+            settings.orderedIndex = 0;
+            saveSettings();
+          }
+          savePhrases();
+          renderPhrases();
+        };
+
+        actions.append(editBtn, delBtn);
+        li.append(span, actions);
+        phraseList.appendChild(li);
+      });
+    }
+
+    function syncUI() {
+      toggleBtn.textContent = settings.enabled ? 'פעיל' : 'כבוי';
+      toggleBtn.classList.toggle('active', settings.enabled);
+
+      modeRandomBtn.classList.toggle('active', settings.orderMode === 'random');
+      modeOrderedBtn.classList.toggle('active', settings.orderMode === 'ordered');
+
+      durationInput.value = settings.durationMinutes;
+    }
+
+    toggleBtn.addEventListener('click', async () => {
+      settings.enabled = !settings.enabled;
+      saveSettings();
+      syncUI();
+      if (settings.enabled) {
+        await ensureNotificationPermission();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          ctx.resume();
+        }
+      }
+      scheduleNext();
+    });
+
+    testBtn.addEventListener('click', async () => {
+      await ensureNotificationPermission();
+      triggerReminder();
+    });
+
+    modeRandomBtn.addEventListener('click', () => {
+      settings.orderMode = 'random';
+      saveSettings();
+      syncUI();
+    });
+
+    modeOrderedBtn.addEventListener('click', () => {
+      settings.orderMode = 'ordered';
+      saveSettings();
+      syncUI();
+    });
+
+    durationInput.addEventListener('change', () => {
+      const val = Math.max(1, Math.min(1440, parseInt(durationInput.value, 10) || 30));
+      settings.durationMinutes = val;
+      durationInput.value = val;
+      saveSettings();
+      if (settings.enabled) {
+        scheduleNext();
+      }
+    });
+
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = newPhraseInput.value.trim();
+      if (!val) return;
+      phrases.push(val);
+      savePhrases();
+      newPhraseInput.value = '';
+      renderPhrases();
+    });
+
+    resetStorageBtn.addEventListener('click', () => {
+      if (!confirm('לאפס את הבנק והגדרות למצב ההתחלתי?')) return;
+      clearTimeout(timerId);
+      localStorage.removeItem(STORAGE_KEY_PHRASES);
+      localStorage.removeItem(STORAGE_KEY_SETTINGS);
+      phrases = [...DEFAULT_PHRASES];
+      settings = getDefaultSettings();
+      syncUI();
+      renderPhrases();
+      statusEl.textContent = '';
+    });
+
+    syncUI();
+    renderPhrases();
+    if (settings.enabled) {
+      scheduleNext();
+    }
+  </script>
+</body>
+</html>
