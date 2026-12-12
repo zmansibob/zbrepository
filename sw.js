@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zb-wcrep-v9.52'; // updated index, new zb meshima Complex spell
+const CACHE_NAME = 'zb-wcrep-v10.20'; // updated index, new zb meshima Breath spell
 
 const CORE_ASSETS = [
   '/zbrepository/', // Cache the root scope directly
