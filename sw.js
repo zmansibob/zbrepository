@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zb-wcrep-v10.20'; // updated index, new zb meshima Breath spell
+const CACHE_NAME = 'zb-wcrep-v10.34'; // updated zb poat harry style and add text
 
 const CORE_ASSETS = [
   '/zbrepository/', // Cache the root scope directly
@@ -50,7 +50,13 @@ self.addEventListener('fetch', (e) => {
           const url = e.request.url;
 
           // Dynamic tracking: Cache text fields, runtime scripts, or data objects on the fly
-          if (url.includes('/oldtxt/') || url.includes('/txt/') || url.endsWith('.json') || url.endsWith('.txt')) {
+          if (
+            url.includes('/oldtxt/') ||
+            url.includes('/txt/') ||
+            url.endsWith('.json') ||
+            url.endsWith('.txt') ||
+            url.endsWith('.html')
+          ) {
             const cacheCopy = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(e.request, cacheCopy);
