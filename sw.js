@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zb-wcrep-v10.34'; // updated zb poat harry style and add text
+const CACHE_NAME = 'zb-wcrep-v10.57'; // update zb_zns for date location time
 
 const CORE_ASSETS = [
   '/zbrepository/', // Cache the root scope directly
