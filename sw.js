@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zb-wcrep-v10.57'; // update zb_zns for date location time
+const CACHE_NAME = 'zb-wcrep-v11.56'; // new zb Rotation time
 
 const CORE_ASSETS = [
   '/zbrepository/', // Cache the root scope directly

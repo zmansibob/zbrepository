@@ -1,0 +1,701 @@
+<!-- Version: zb_rotationtime v6 (2026-12-19) - Fixed outer ring color order by quarter and set line layer stack order (blue on top, then green, yellow, red) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ZB RT - Rotation Time</title>
+    <meta name="theme-color" content="#ffffff">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            color: #000000;
+            overflow-x: hidden;
+        }
+
+        #page {
+            min-height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+        }
+
+        #topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            z-index: 30;
+        }
+
+        #logo {
+            font-weight: 900;
+            font-size: clamp(20px, 2.5vw, 26px);
+            letter-spacing: -1px;
+            color: #000000;
+            text-decoration: none;
+        }
+
+        .menu-wrapper {
+            position: relative;
+        }
+
+        .expand-btn {
+            width: 44px;
+            height: 44px;
+            background: #000000;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .inner-circle {
+            width: 18px;
+            height: 18px;
+            background: #ffffff;
+            border-radius: 50%;
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #dddddd;
+            border-radius: 12px;
+            display: none;
+            flex-direction: column;
+            min-width: 180px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .dropdown.active {
+            display: flex;
+        }
+
+        .dropdown a {
+            padding: 14px 18px;
+            text-decoration: none;
+            color: #000000;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        /* --- Controls Toolbar --- */
+        #controls-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 16px;
+            margin-top: 12px;
+            z-index: 20;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .ctrl-btn {
+            appearance: none;
+            border: 1.5px solid #111111;
+            background: #ffffff;
+            color: #111111;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.96);
+        }
+
+        .ctrl-btn .swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.4);
+            display: inline-block;
+        }
+
+        .ctrl-btn.is-active {
+            background: #111111;
+            color: #ffffff;
+        }
+
+        .ctrl-btn.is-off {
+            opacity: 0.38;
+        }
+
+        .divider {
+            width: 1px;
+            height: 20px;
+            background: #d0d0d0;
+        }
+
+        /* --- Sliders --- */
+        .slider-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #111111;
+            padding: 4px 11px;
+            border: 1.5px solid #111111;
+            border-radius: 999px;
+            background: #ffffff;
+        }
+
+        .slider-control input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 82px;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.85));
+            outline: none;
+            cursor: pointer;
+        }
+
+        .slider-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #111111;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px #111111;
+            cursor: pointer;
+        }
+
+        .slider-control input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #111111;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px #111111;
+            cursor: pointer;
+        }
+
+        .slider-val {
+            min-width: 34px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* --- Wheel Stage --- */
+        #wheel-stage {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        #rt-wheel {
+            width: min(92vw, 76vh, 840px);
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        /* Black & White mode (all colors switch to black) */
+        body.mode-bw .bw-stroke {
+            stroke: #000000 !important;
+        }
+
+        body.mode-bw .bw-fill {
+            fill: #000000 !important;
+        }
+
+        body.mode-bw .bw-wedge {
+            fill: #ffffff !important;
+            stroke: rgba(0, 0, 0, 0.25) !important;
+        }
+
+        body.mode-bw .ctrl-btn .swatch {
+            background: #000000 !important;
+        }
+
+        @media (max-width: 680px) {
+            .divider {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="page">
+    <header id="topbar">
+        <a id="logo" href="index.html">ZB RT</a>
+        <div class="menu-wrapper">
+            <button class="expand-btn" aria-label="Menu"
+                    onclick="document.getElementById('dd').classList.toggle('active')">
+                <span class="inner-circle"></span>
+            </button>
+            <div id="dd" class="dropdown">
+                <a href="index.html">NZS Home</a>
+                <a href="zb_nzs.html">ZB NZS</a>
+                <a href="zb_runher.html">ZBRunHer</a>
+                <a href="zb_askey.html">ZBAsKey</a>
+                <a href="zb_flipbook.html">ZBook</a>
+                <a href="zb_wc_anime.html">ZBAnime</a>
+                <a href="zb_poatharry.html">ZB.Po@Harry</a>
+                <a href="zb_meshima.html">ZB.Me.Shima</a>
+                <a href="zb_rotationtime.html">ZB RT</a>
+                <a href="zb_repository.html">ZB Repo</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="controls-bar" aria-label="Wheel filters and display mode">
+        <div class="control-group" role="group" aria-label="Line color filters">
+            <button type="button" class="ctrl-btn" id="btn-all">All</button>
+            <button type="button" class="ctrl-btn" id="btn-none">None</button>
+            <button type="button" class="ctrl-btn is-active" data-color="red">
+                <span class="swatch" style="background:#f25444;"></span>silence.
+            </button>
+            <button type="button" class="ctrl-btn is-active" data-color="yellow">
+                <span class="swatch" style="background:#f7ec45;"></span>Breath,
+            </button>
+            <button type="button" class="ctrl-btn is-active" data-color="green">
+                <span class="swatch" style="background:#5ab35e;"></span>Simple;
+            </button>
+            <button type="button" class="ctrl-btn is-active" data-color="blue">
+                <span class="swatch" style="background:#4aa3f0;"></span>"COMPLEX"
+            </button>
+        </div>
+        <div class="divider" aria-hidden="true"></div>
+        <div class="control-group" role="group" aria-label="Line and background visibility sliders">
+            <label class="slider-control" for="line-opacity-slider" title="Connection line visibility (opacity)">
+                <span>Lines</span>
+                <input type="range" id="line-opacity-slider" min="0" max="100" value="65" aria-label="Connection line visibility">
+                <span class="slider-val" id="line-opacity-val">65%</span>
+            </label>
+            <label class="slider-control" for="line-width-slider" title="Connection line thickness">
+                <span>Width</span>
+                <input type="range" id="line-width-slider" min="5" max="40" value="18" aria-label="Connection line thickness">
+                <span class="slider-val" id="line-width-val">1.8</span>
+            </label>
+            <label class="slider-control" for="bg-opacity-slider" title="Quarter background transparency">
+                <span>BG</span>
+                <input type="range" id="bg-opacity-slider" min="0" max="100" value="20" aria-label="Quarter background color opacity">
+                <span class="slider-val" id="bg-opacity-val">20%</span>
+            </label>
+        </div>
+        <div class="divider" aria-hidden="true"></div>
+        <div class="control-group" role="group" aria-label="Color mode">
+            <button type="button" class="ctrl-btn is-active" id="btn-mode-cl" data-mode="cl">CL</button>
+            <button type="button" class="ctrl-btn" id="btn-mode-bw" data-mode="bw">BW</button>
+        </div>
+    </section>
+
+    <main id="wheel-stage">
+        <svg id="rt-wheel" viewBox="-520 -520 1040 1040" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="64-segment triple concentric color wheel with full color-to-color connection lines"></svg>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const svg = document.getElementById('rt-wheel');
+
+        // Slightly deeper, higher-contrast palette so lines stay legible against white & wedges
+        const PALETTE = {
+            blue:   '#2484dc',
+            yellow: '#d9c400',
+            red:    '#d93829',
+            green:  '#2e9444'
+        };
+
+        // Quadrant order: 0=Blue(top), 1=Yellow(right), 2=Red(bottom), 3=Green(left)
+        const COLOR_KEYS = ['blue', 'yellow', 'red', 'green'];
+        // SVG paint order (bottom to top): red (silence.) -> yellow -> green -> blue (on top)
+        const LINE_STACK_ORDER = ['red', 'yellow', 'green', 'blue'];
+
+        const SEGMENTS = 64;
+        const STEP = (Math.PI * 2) / SEGMENTS;
+        const START_ANGLE = -Math.PI * 0.75;
+
+        const R_INNER_BG_END = 442;
+        const R_OUTER_FRAME  = 496;
+
+        const R_RING_1 = 368;
+        const R_RING_2 = 414;
+        const R_RING_3 = 468;
+
+        const CIRCLE_R_1 = 18.2;
+        const CIRCLE_R_2 = 20.5;
+        const CIRCLE_R_3 = 22.8;
+
+        const RING_2_KEYS = [
+            'red', 'red', 'red', 'red',
+            'yellow', 'yellow', 'yellow', 'yellow',
+            'green', 'green', 'green', 'green',
+            'blue', 'blue', 'blue', 'blue',
+            'blue', 'blue', 'blue', 'blue',
+            'green', 'green', 'green', 'green',
+            'yellow', 'yellow', 'yellow', 'yellow',
+            'red', 'red', 'red', 'red',
+            'blue', 'blue', 'blue', 'blue',
+            'green', 'green', 'green', 'green',
+            'yellow', 'yellow', 'yellow', 'yellow',
+            'red', 'red', 'red', 'red',
+            'red', 'red', 'red', 'red',
+            'yellow', 'yellow', 'yellow', 'yellow',
+            'green', 'green', 'green', 'green',
+            'blue', 'blue', 'blue', 'blue'
+        ];
+
+        // Outer ring (Ring 3) pattern:
+        // Top (Blue, q=0) & Left (Green, q=3):  blue, green, yellow, red
+        // Right (Yellow, q=1) & Bottom (Red, q=2): red, yellow, green, blue
+        function getRing3Color(i) {
+            const q = Math.floor(i / 16);
+            const cycle = (q === 0 || q === 3)
+                ? ['blue', 'green', 'yellow', 'red']
+                : ['red', 'yellow', 'green', 'blue'];
+            return cycle[i % 4];
+        }
+
+        function el(tag, attrs = {}) {
+            const node = document.createElementNS(SVG_NS, tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                node.setAttribute(k, v);
+            }
+            return node;
+        }
+
+        function wedgePath(r, a0, a1) {
+            const x0 = Math.cos(a0) * r;
+            const y0 = Math.sin(a0) * r;
+            const x1 = Math.cos(a1) * r;
+            const y1 = Math.sin(a1) * r;
+            return `M 0 0 L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+        }
+
+        function polar(r, angle) {
+            return {
+                x: Math.cos(angle) * r,
+                y: Math.sin(angle) * r
+            };
+        }
+
+        // Layer 1: Background 64 radial wedges colored by quadrant
+        const bgGroup = el('g', { id: 'layer-wedges' });
+        const wedgeNodes = [];
+        for (let i = 0; i < SEGMENTS; i++) {
+            const qKey = COLOR_KEYS[Math.floor(i / 16)];
+            const a0 = START_ANGLE + i * STEP;
+            const a1 = a0 + STEP;
+            const wedge = el('path', {
+                d: wedgePath(R_INNER_BG_END, a0, a1),
+                fill: PALETTE[qKey],
+                'fill-opacity': '0.2',
+                stroke: 'rgba(0, 0, 0, 0.22)',
+                'stroke-width': '1',
+                class: 'bw-wedge'
+            });
+            wedgeNodes.push(wedge);
+            bgGroup.appendChild(wedge);
+        }
+        svg.appendChild(bgGroup);
+
+        // Layer 2: Outer frame ring
+        svg.appendChild(el('circle', {
+            cx: 0,
+            cy: 0,
+            r: R_OUTER_FRAME,
+            fill: 'none',
+            stroke: '#d0d0d0',
+            'stroke-width': '4',
+            class: 'bw-stroke'
+        }));
+
+        // Layer 3: Full color-to-color connection web across all 3 rings
+        // Appended in LINE_STACK_ORDER so red (silence.) is at the bottom and blue is on top
+        const linesRoot = el('g', { id: 'layer-lines' });
+        const lineGroupsByColor = {};
+        const linePathsByColor = {};
+        const allNodesByColor = { blue: [], yellow: [], red: [], green: [] };
+
+        LINE_STACK_ORDER.forEach((key) => {
+            const g = el('g', {
+                id: `lines-${key}`,
+                'data-line-color': key
+            });
+            lineGroupsByColor[key] = g;
+            linesRoot.appendChild(g);
+        });
+
+        const ringNodes = [[], [], []];
+        for (let i = 0; i < SEGMENTS; i++) {
+            const midAngle = START_ANGLE + (i + 0.5) * STEP;
+            const n1 = { ring: 0, angle: midAngle, r: R_RING_1, color: COLOR_KEYS[Math.floor(i / 16)], ...polar(R_RING_1, midAngle) };
+            const n2 = { ring: 1, angle: midAngle, r: R_RING_2, color: RING_2_KEYS[i], ...polar(R_RING_2, midAngle) };
+            const n3 = { ring: 2, angle: midAngle, r: R_RING_3, color: getRing3Color(i), ...polar(R_RING_3, midAngle) };
+
+            ringNodes[0].push(n1);
+            ringNodes[1].push(n2);
+            ringNodes[2].push(n3);
+
+            allNodesByColor[n1.color].push(n1);
+            allNodesByColor[n2.color].push(n2);
+            allNodesByColor[n3.color].push(n3);
+        }
+
+        LINE_STACK_ORDER.forEach((colorKey) => {
+            const nodes = allNodesByColor[colorKey];
+            const count = nodes.length;
+            const pathParts = [];
+
+            for (let i = 0; i < count; i++) {
+                const a = nodes[i];
+                for (let j = i + 1; j < count; j++) {
+                    const b = nodes[j];
+
+                    let dAngle = b.angle - a.angle;
+                    while (dAngle > Math.PI) dAngle -= Math.PI * 2;
+                    while (dAngle < -Math.PI) dAngle += Math.PI * 2;
+
+                    const absAngle = Math.abs(dAngle);
+                    const midAngle = a.angle + dAngle * 0.5;
+                    const avgR = (a.r + b.r) * 0.5;
+
+                    const curveFactor = 0.28 + 0.22 * (absAngle / Math.PI);
+                    const ctrlR = Math.max(60, avgR * (1 - curveFactor * Math.sin(absAngle * 0.5)));
+                    const ctrl = polar(ctrlR, midAngle);
+
+                    pathParts.push(
+                        `M${a.x.toFixed(1)},${a.y.toFixed(1)}Q${ctrl.x.toFixed(1)},${ctrl.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`
+                    );
+                }
+            }
+
+            const pathEl = el('path', {
+                d: pathParts.join(' '),
+                fill: 'none',
+                stroke: PALETTE[colorKey],
+                'stroke-width': '1.8',
+                'stroke-linecap': 'round',
+                opacity: '0.65',
+                class: 'bw-stroke'
+            });
+            linePathsByColor[colorKey] = pathEl;
+            lineGroupsByColor[colorKey].appendChild(pathEl);
+        });
+
+        svg.appendChild(linesRoot);
+
+        // Center hub
+        const hubGroup = el('g', { id: 'layer-center' });
+        for (let q = 0; q < 4; q++) {
+            const a0 = START_ANGLE + q * 16 * STEP;
+            const a1 = a0 + 16 * STEP;
+            hubGroup.appendChild(el('path', {
+                d: wedgePath(54, a0, a1),
+                fill: '#000000',
+                opacity: '0.16'
+            }));
+        }
+        hubGroup.appendChild(el('circle', {
+            cx: 0,
+            cy: 0,
+            r: 18,
+            fill: '#000000'
+        }));
+        svg.appendChild(hubGroup);
+
+        // Layer 4: Inner, Middle, and Outer circles (64 each)
+        const ring1Group = el('g', { id: 'layer-ring-1' });
+        const ring2Group = el('g', { id: 'layer-ring-2' });
+        const ring3Group = el('g', { id: 'layer-ring-3' });
+
+        for (let i = 0; i < SEGMENTS; i++) {
+            const n1 = ringNodes[0][i];
+            const n2 = ringNodes[1][i];
+            const n3 = ringNodes[2][i];
+
+            ring1Group.appendChild(el('circle', {
+                cx: n1.x.toFixed(2),
+                cy: n1.y.toFixed(2),
+                r: CIRCLE_R_1,
+                fill: PALETTE[n1.color],
+                stroke: '#111111',
+                'stroke-width': '1.6',
+                class: 'bw-fill bw-stroke'
+            }));
+
+            ring2Group.appendChild(el('circle', {
+                cx: n2.x.toFixed(2),
+                cy: n2.y.toFixed(2),
+                r: CIRCLE_R_2,
+                fill: PALETTE[n2.color],
+                stroke: '#111111',
+                'stroke-width': '1.6',
+                class: 'bw-fill bw-stroke'
+            }));
+
+            ring3Group.appendChild(el('circle', {
+                cx: n3.x.toFixed(2),
+                cy: n3.y.toFixed(2),
+                r: CIRCLE_R_3,
+                fill: PALETTE[n3.color],
+                stroke: '#111111',
+                'stroke-width': '2',
+                class: 'bw-fill bw-stroke'
+            }));
+            ring3Group.appendChild(el('circle', {
+                cx: n3.x.toFixed(2),
+                cy: n3.y.toFixed(2),
+                r: (CIRCLE_R_3 - 6.2).toFixed(2),
+                fill: '#ffffff',
+                stroke: '#111111',
+                'stroke-width': '1.2',
+                class: 'bw-stroke'
+            }));
+        }
+
+        svg.appendChild(ring1Group);
+        svg.appendChild(ring2Group);
+        svg.appendChild(ring3Group);
+
+        // --- Interactive Sliders ---
+        const lineOpacitySlider = document.getElementById('line-opacity-slider');
+        const lineOpacityVal = document.getElementById('line-opacity-val');
+        const lineWidthSlider = document.getElementById('line-width-slider');
+        const lineWidthVal = document.getElementById('line-width-val');
+        const bgSlider = document.getElementById('bg-opacity-slider');
+        const bgOpacityVal = document.getElementById('bg-opacity-val');
+
+        function syncLineVisibilityStyle() {
+            const pct = Number(lineOpacitySlider.value);
+            const alpha = (pct / 100).toFixed(2);
+            const width = (Number(lineWidthSlider.value) / 10).toFixed(1);
+
+            LINE_STACK_ORDER.forEach((key) => {
+                const p = linePathsByColor[key];
+                p.setAttribute('opacity', alpha);
+                p.setAttribute('stroke-width', width);
+            });
+
+            lineOpacityVal.textContent = `${pct}%`;
+            lineWidthVal.textContent = width;
+        }
+
+        function syncBgOpacity() {
+            const pct = Number(bgSlider.value);
+            const alpha = (pct / 100).toFixed(2);
+            wedgeNodes.forEach((w) => w.setAttribute('fill-opacity', alpha));
+            bgOpacityVal.textContent = `${pct}%`;
+        }
+
+        lineOpacitySlider.addEventListener('input', syncLineVisibilityStyle);
+        lineWidthSlider.addEventListener('input', syncLineVisibilityStyle);
+        bgSlider.addEventListener('input', syncBgOpacity);
+
+        syncLineVisibilityStyle();
+        syncBgOpacity();
+
+        // --- Interactive Color Line Filter Controls ---
+        const activeColors = new Set(COLOR_KEYS);
+        const colorBtns = Array.from(document.querySelectorAll('[data-color]'));
+        const btnAll = document.getElementById('btn-all');
+        const btnNone = document.getElementById('btn-none');
+
+        function syncLineVisibility() {
+            COLOR_KEYS.forEach((key) => {
+                lineGroupsByColor[key].style.display = activeColors.has(key) ? '' : 'none';
+            });
+            colorBtns.forEach((btn) => {
+                const key = btn.getAttribute('data-color');
+                const isOn = activeColors.has(key);
+                btn.classList.toggle('is-active', isOn);
+                btn.classList.toggle('is-off', !isOn);
+                btn.setAttribute('aria-pressed', String(isOn));
+            });
+        }
+
+        colorBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-color');
+                if (activeColors.has(key)) {
+                    activeColors.delete(key);
+                } else {
+                    activeColors.add(key);
+                }
+                syncLineVisibility();
+            });
+        });
+
+        btnAll.addEventListener('click', () => {
+            COLOR_KEYS.forEach((key) => activeColors.add(key));
+            syncLineVisibility();
+        });
+
+        btnNone.addEventListener('click', () => {
+            activeColors.clear();
+            syncLineVisibility();
+        });
+
+        syncLineVisibility();
+
+        // --- Interactive CL / BW Display Mode Toggle ---
+        const btnCL = document.getElementById('btn-mode-cl');
+        const btnBW = document.getElementById('btn-mode-bw');
+
+        function setMode(mode) {
+            const isBW = mode === 'bw';
+            document.body.classList.toggle('mode-bw', isBW);
+            btnCL.classList.toggle('is-active', !isBW);
+            btnBW.classList.toggle('is-active', isBW);
+            btnCL.setAttribute('aria-pressed', String(!isBW));
+            btnBW.setAttribute('aria-pressed', String(isBW));
+        }
+
+        btnCL.addEventListener('click', () => setMode('cl'));
+        btnBW.addEventListener('click', () => setMode('bw'));
+        setMode('cl');
+    })();
+</script>
+</body>
+</html>
